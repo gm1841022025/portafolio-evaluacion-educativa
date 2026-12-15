@@ -1,13 +1,14 @@
 /**
  * PORTAFOLIO DIGITAL DE EVALUACIÓN EDUCATIVA
- * Nuevo diseño moderno: Portal Académico Universitario
+ * Portal Académico Universitario - Diseño Refinado
  * Autor: Jose Esau Galdamez Melgar
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Barra de progreso de lectura y estilo dinámico del navbar
+  // 1. Barra de progreso de lectura, estilo dinámico del navbar y botón flotante
   const scrollFill = document.getElementById('scrollFill');
   const navbar = document.getElementById('navbar');
+  const floatingNav = document.getElementById('floatingNav');
 
   const onScroll = () => {
     const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -18,11 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (navbar) {
       if (window.scrollY > 20) {
-        navbar.style.boxShadow = '0 4px 20px -2px rgba(15, 23, 42, 0.08)';
-        navbar.style.borderBottomColor = '#CBD5E1';
+        navbar.classList.add('navbar--scrolled');
       } else {
-        navbar.style.boxShadow = 'none';
-        navbar.style.borderBottomColor = 'var(--border-subtle)';
+        navbar.classList.remove('navbar--scrolled');
+      }
+    }
+
+    if (floatingNav) {
+      if (window.scrollY > 420) {
+        floatingNav.classList.add('visible');
+      } else {
+        floatingNav.classList.remove('visible');
       }
     }
   };
@@ -38,16 +45,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOpen = mobileMenu.classList.contains('abierto');
       if (isOpen) {
         mobileMenu.classList.remove('abierto');
+        mobileToggle.classList.remove('activo');
         document.body.style.overflow = '';
       } else {
         mobileMenu.classList.add('abierto');
+        mobileToggle.classList.add('activo');
         document.body.style.overflow = 'hidden';
       }
     });
 
     mobileMenu.addEventListener('click', (e) => {
-      if (e.target === mobileMenu || e.target.classList.contains('mobile-menu__link')) {
+      if (e.target === mobileMenu || e.target.closest('.mobile-menu__link')) {
         mobileMenu.classList.remove('abierto');
+        mobileToggle.classList.remove('activo');
         document.body.style.overflow = '';
       }
     });
@@ -61,8 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const id = entry.target.getAttribute('id');
+        // Agrupar subsecciones en el enlace de Fundamentación del navbar superior
+        const targetMatch = (id === 'objetivos') ? 'introduccion' : id;
         navLinks.forEach(link => {
-          if (link.getAttribute('href') === `#${id}`) {
+          const href = link.getAttribute('href');
+          if (href === `#${id}` || (link.classList.contains('navbar__link') && href === `#${targetMatch}`)) {
             link.classList.add('activo');
           } else {
             link.classList.remove('activo');
@@ -76,7 +89,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
   sections.forEach(sec => observer.observe(sec));
 
-  // 4. Sistema de pestañas (Tabs) dentro de las evidencias
+  // 4. Filtro interactivo del Índice Estructurado
+  const indexFilterBtns = document.querySelectorAll('[data-index-filter]');
+  const indexGroups = document.querySelectorAll('[data-index-group]');
+  const indexPeriodsGrid = document.querySelector('.index-periods-grid');
+
+  if (indexFilterBtns.length && indexGroups.length) {
+    indexFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-index-filter');
+
+        indexFilterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        indexGroups.forEach(group => {
+          const groupName = group.getAttribute('data-index-group');
+          if (filter === 'all' || groupName === filter) {
+            group.classList.remove('is-hidden');
+          } else {
+            group.classList.add('is-hidden');
+          }
+        });
+
+        if (indexPeriodsGrid) {
+          if (filter === 'p2' || filter === 'p1') {
+            indexPeriodsGrid.classList.add('single-col');
+          } else {
+            indexPeriodsGrid.classList.remove('single-col');
+          }
+        }
+      });
+    });
+  }
+
+  // 5. Sistema de pestañas (Tabs) dentro de las evidencias
   const tabContainers = document.querySelectorAll('.modern-tabs');
   tabContainers.forEach(container => {
     const triggers = container.querySelectorAll('.tab-trigger');
@@ -100,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5. Visor Modal de Documentos Originales
+  // 6. Visor Modal de Documentos Originales
   const docModal = document.getElementById('docModal');
   const docModalTitle = document.getElementById('docModalTitle');
   const docModalBadge = document.getElementById('docModalBadge');
@@ -153,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Visor Lightbox para imágenes
+  // 7. Visor Lightbox para imágenes
   const imgLightbox = document.getElementById('imgLightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxClose = document.getElementById('lightboxClose');
@@ -190,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Botones de Imprimir
+  // 8. Botones de Imprimir
   const printButtons = document.querySelectorAll('.js-print-trigger');
   printButtons.forEach(btn => {
     btn.addEventListener('click', () => window.print());
